@@ -1,0 +1,58 @@
+# SimpleLocalize CLI configuration
+# Docs: https://simplelocalize.io/docs/cli/configuration/
+#
+# Loaded from ./simplelocalize.yml by default; use `simplelocalize -c other.yml <command>`.
+# Command-line flags always override what is set here.
+#
+# Do NOT commit a real API key. Read it from the environment, or keep this file untracked.
+
+apiKey: ${SIMPLELOCALIZE_API_KEY}
+
+# ---------------------------------------------------------------- upload
+# Push the SOURCE language only. Let the platform own the translations.
+uploadPath: ./locales/en.json
+uploadLanguageKey: en
+uploadFormat: single-language-json
+# uploadNamespace: common          # or use {ns} in uploadPath, never both
+# uploadTags:
+#   - frontend
+uploadOptions:
+  # Without this, existing translations are never overwritten.
+  - UPDATE_TRANSLATIONS
+  # Safe codebase sync: flag keys that disappeared, revive keys that came back.
+  - DEPRECATE_NOT_PRESENT_KEYS
+  - ACTIVATE_PRESENT_KEYS
+
+# -------------------------------------------------------------- download
+downloadPath: ./locales/{lang}.json
+downloadFormat: single-language-json
+# downloadLanguageKeys: ['de', 'fr', 'pl']
+# downloadSort: LEXICOGRAPHICAL
+# downloadTags:
+#   - frontend
+downloadOptions:
+  - EXCLUDE_DEPRECATED_KEYS
+  # - WRITE_NESTED                 # fails if keys collide (a.b and a)
+  # - ENABLE_FALLBACKS             # needs a default language
+
+# --------------------------------------------------------------- extract
+# searchDir: ./src
+# projectType: yahoo/react-intl    # google/android, apple/ios-macos, i18next/i18next, mde/ejs, simplelocalize/data-i18n-key
+# ignoreKeys:
+#   - WELCOME
+
+# --------------------------------------------------- hosting (pull/publish)
+# environment: '_latest'           # or _production, or a custom key
+# pullPath: ./src/hosting/
+
+# ------------------------------------------------- language key mappings
+# Maps a SimpleLocalize language key onto a different {lang} value on disk.
+# The usual case: Android keeps the default locale in values/, not values-en/.
+# Requires CLI 2.11+.
+#
+# mappings:
+#   lang:
+#     - languageKey: "en"
+#       placeholder: ""            # -> ./res/values/strings.xml
+#     - languageKey: "de"
+#       placeholder: "-de"         # -> ./res/values-de/strings.xml

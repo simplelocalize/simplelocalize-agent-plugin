@@ -1,0 +1,85 @@
+# SimpleLocalize GitHub App configuration
+# Place in the repository root. Docs: https://simplelocalize.io/docs/integrations/github-app/
+#
+# Install the App from Project Settings -> GitHub App and connect this repository.
+# No workflow file and no API key secret are needed.
+
+# ---------------------------------------------------------------- upload
+# Send source strings from the repo to SimpleLocalize.
+upload:
+  when:
+    push:
+      branches:
+        - "main"
+    # pull-request:
+    #   types: ["opened", "synchronize"]   # default: opened, synchronize, reopened
+    #   branches: ["main"]
+  files:
+    - path: "src/locales/en.json"          # {lang} and {ns} placeholders supported
+      format: "single-language-json"
+      language-key: "en"
+      # tags:
+      #   - frontend
+      options:
+        - UPDATE_TRANSLATIONS              # otherwise existing text is never overwritten
+        - ACTIVATE_PRESENT_KEYS            # safe codebase sync: revive keys that came back
+        - DEPRECATE_NOT_PRESENT_KEYS       # ...and flag the ones that disappeared
+
+# -------------------------------------------------------------- download
+# Write translations back into a branch and open a pull request.
+download:
+  # pull-branch: "main"
+  # push-branch: "simplelocalize-translations"
+  files:
+    - path: "src/locales/{lang}.json"
+      format: "single-language-json"
+      # sort: "LEXICOGRAPHICAL"
+      # language-keys: ["de", "fr", "pl"]
+      # tags:
+      #   - frontend
+      options:
+        - EXCLUDE_DEPRECATED_KEYS
+
+# --------------------------------------------------------- pull request
+pull-request:
+  title: "Update translations"
+  body: |
+    Updated translations from SimpleLocalize.
+    Please review before merging.
+  # base-branch: "main"
+  head-branch: "simplelocalize-translations"
+  # assignees:
+  #   - your-github-handle
+  labels:
+    - translations
+
+# commit:
+#   title: "chore(i18n): update translations ({languageCount} languages)"
+
+# --------------------------------------------------------- auto-translate
+# auto-translate:
+#   when:
+#     push:
+#       branches: ["main"]
+#   language-keys:
+#     - "de"
+#     - "fr"
+
+# ------------------------------------------------------ checks (beta)
+# checks:
+#   coverage:                        # missing translations
+#     filter:
+#       language-keys: ["en", "de"]
+#   acceptance:                      # unreviewed translations
+#     filter:
+#       language-keys: ["en"]
+#   quality:                         # QA issues
+#     filter:
+#       language-keys: ["en"]
+#       min-severity: "HIGH"         # HIGH | MEDIUM | LOW
+#   hardcoded-strings:
+#     include:
+#       - "src/**/*.{js,jsx,ts,tsx}"
+#     exclude:
+#       - "**/dist/**"
+#       - "**/vendor/**"
