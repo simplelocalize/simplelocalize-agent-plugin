@@ -42,6 +42,25 @@ Access is a regular Personal Access Token you can revoke anytime in Security set
 Then open your repository and run `/simplelocalize:simplelocalize-setup`, or just ask
 "set up SimpleLocalize in this project".
 
+### Codex
+
+```bash
+codex plugin marketplace add simplelocalize/simplelocalize-claude-plugin
+```
+
+Then open Codex, go to `/plugins`, choose the SimpleLocalize marketplace and install the
+`simplelocalize` plugin. It brings the same skills and the hosted MCP server; sign in when Codex
+asks you to connect it.
+
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/simplelocalize/simplelocalize-claude-plugin
+```
+
+Restart Gemini CLI, then run `/mcp auth simplelocalize` to sign in. The skills in `skills/` are
+loaded automatically.
+
 ### As a standalone skill
 
 Claude Code discovers skills in `~/.claude/skills/` (personal) or `.claude/skills/` (project):
@@ -83,8 +102,12 @@ rather than pasting it into the chat.
 
 ```
 .claude-plugin/
-  plugin.json                        plugin manifest: hosted MCP server
-  marketplace.json                   marketplace listing this repo as a plugin
+  plugin.json                        Claude Code plugin manifest
+  marketplace.json                   Claude Code marketplace listing this repo as a plugin
+.codex-plugin/plugin.json            Codex plugin manifest
+.agents/plugins/marketplace.json     Codex marketplace listing this repo as a plugin
+gemini-extension.json                Gemini CLI extension manifest
+.mcp.json                            hosted MCP server, shared by Claude Code and Codex
 skills/simplelocalize/
   SKILL.md                           entry point: decision rules, credentials, common tasks
   references/

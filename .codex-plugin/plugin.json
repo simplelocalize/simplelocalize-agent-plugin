@@ -1,0 +1,37 @@
+{
+  "name": "simplelocalize",
+  "version": "1.0.0",
+  "description": "Manage software translations with SimpleLocalize: set up a repository end to end, sync files with the CLI, call the REST API, serve translations from the CDN, plus the hosted SimpleLocalize MCP server.",
+  "author": {
+    "name": "SimpleLocalize",
+    "email": "contact@simplelocalize.io",
+    "url": "https://simplelocalize.io"
+  },
+  "homepage": "https://simplelocalize.io/docs/integrations/model-context-protocol/",
+  "repository": "https://github.com/simplelocalize/simplelocalize-claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "i18n",
+    "l10n",
+    "localization",
+    "translations",
+    "simplelocalize"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "SimpleLocalize",
+    "shortDescription": "Translation management skills and MCP server",
+    "longDescription": "SimpleLocalize is a translation management platform. This plugin bundles a setup skill that connects a repository to a SimpleLocalize project end to end (detects the i18n library, imports existing translation files, writes simplelocalize.yml, wires translations into the app), a reference skill for the CLI, REST API, file formats and Translation Hosting, and the hosted SimpleLocalize MCP server for managing keys and translations.",
+    "developerName": "SimpleLocalize",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://simplelocalize.io",
+    "privacyPolicyURL": "https://simplelocalize.io/privacy-policy/",
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
+  }
+}

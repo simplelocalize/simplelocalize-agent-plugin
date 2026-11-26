@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "simplelocalize": {
+      "type": "http",
+      "url": "https://api.simplelocalize.io/mcp"
+    }
+  }
+}

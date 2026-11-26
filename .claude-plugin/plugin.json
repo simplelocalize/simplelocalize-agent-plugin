@@ -19,11 +19,5 @@
     "translations",
     "simplelocalize"
   ],
-  "icon": "./.claude-plugin/icon.png",
-  "mcpServers": {
-    "simplelocalize": {
-      "type": "http",
-      "url": "https://api.simplelocalize.io/mcp"
-    }
-  }
+  "icon": "./.claude-plugin/icon.png"
 }
