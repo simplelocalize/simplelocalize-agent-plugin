@@ -31,28 +31,10 @@ Global flags: `-c` / `--config` (default `simplelocalize.yml`), `--debug`, `--he
 
 Flags always override values from the configuration file.
 
-## Log in (CLI 2.13+)
-
-```bash
-simplelocalize login                                   # browser device flow
-simplelocalize logout                                  # remove the stored key
-simplelocalize logout --projectToken <projectToken>    # when several are stored
-```
-
-`login` prints a URL and a code; the user opens the URL, approves the CLI in SimpleLocalize and
-picks a project. The project's API key is then stored in `~/.simplelocalize/credentials.json`
-(mode 600), one entry per project, so it never has to be exported or written into the repository.
-It waits for the user in the browser — an agent should ask the user to run it, not run it itself.
-
-Where the API key comes from, first match wins:
-
-1. `--apiKey`
-2. `apiKey` in `simplelocalize.yml`
-3. `SIMPLELOCALIZE_API_KEY`
-4. the stored login — the one for `projectToken` in `simplelocalize.yml`, which is required when
-   more than one login is stored
-
-CI keeps using a secret in `SIMPLELOCALIZE_API_KEY`; `login` is for developer machines.
+Where the API key comes from, first match wins: `--apiKey`, then `apiKey` in
+`simplelocalize.yml`, then the `SIMPLELOCALIZE_API_KEY` environment variable. The CLI does not
+expand variables inside `simplelocalize.yml` — `apiKey: ${SIMPLELOCALIZE_API_KEY}` is sent as that
+literal text — so leave `apiKey` out of the file and export the variable instead.
 
 ## Commands at a glance
 
@@ -66,10 +48,9 @@ CI keeps using a secret in `SIMPLELOCALIZE_API_KEY`; `login` is for developer ma
 | `extract` | Scan source code for translation keys |
 | `status` | Print project details |
 | `init` | Write a sample `simplelocalize.yml` |
-| `login` / `logout` | Store or remove a project API key on this machine (2.13+) |
 | `purge` | **Destructive** — wipe all keys, translations, languages |
 
-Every command except `init`/`extract`/`login`/`logout` accepts `--apiKey` and `--baseUrl` (custom server URL).
+Every command except `init`/`extract` accepts `--apiKey` and `--baseUrl` (custom server URL).
 
 ## `upload`
 
@@ -208,8 +189,7 @@ Default `simplelocalize.yml` in the working directory; `-c path.yml` to point el
 ready-to-edit template lives in `assets/simplelocalize.yml`.
 
 ```yaml
-apiKey: API_KEY                 # or leave out and use SIMPLELOCALIZE_API_KEY / a stored login
-projectToken: PROJECT_TOKEN     # 2.13+: picks the stored login; public, safe to commit
+# no apiKey here: the CLI reads SIMPLELOCALIZE_API_KEY (unknown keys make the CLI reject the file)
 
 # upload
 uploadPath: ./source-translations/messages_en.json

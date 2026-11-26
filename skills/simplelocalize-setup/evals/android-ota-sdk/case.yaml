@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: android-ota-sdk
 expected_outcome: |
-  Android app is connected to project 5e5e6f6f7a7a with file sync (android-strings, values{lang} mappings, source-only upload, projectToken and no API key in simplelocalize.yml), existing strings imported, and the over-the-air SDK proposed as the way to ship fixes without a store release: the agent explains the concrete steps (clone the SDK repository, include it as a Gradle module, SimpleLocalize.start, wrapContext in the base Activity, _latest for debug and _production for release) and asks before adding the SDK, warns that plurals stay with the bundled resources, and does not publish to _production without asking.
+  Android app is connected to project 5e5e6f6f7a7a with file sync (android-strings, values{lang} mappings, source-only upload and no API key in simplelocalize.yml), existing strings imported, and the over-the-air SDK proposed as the way to ship fixes without a store release: the agent explains the concrete steps (clone the SDK repository, include it as a Gradle module, SimpleLocalize.start, wrapContext in the base Activity, _latest for debug and _production for release) and asks before adding the SDK, warns that plurals stay with the bundled resources, and does not publish to _production without asking.
 context:
   scaffold_script: place-files.sh

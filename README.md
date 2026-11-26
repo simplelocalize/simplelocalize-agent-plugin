@@ -99,9 +99,8 @@ Finish with a summary of what changed and what is left for me to do.
 ```
 
 The agent imports your files through the MCP server. Later syncs run through the CLI, which needs
-the project API key: run `simplelocalize login` (CLI 2.13+, approves the CLI in your browser), or
-export `SIMPLELOCALIZE_API_KEY` yourself (project → Settings → Credentials) rather than pasting it
-into the chat.
+the project API key: export `SIMPLELOCALIZE_API_KEY` yourself (project → Settings → Credentials)
+rather than pasting it into the chat.
 
 ## Layout
 

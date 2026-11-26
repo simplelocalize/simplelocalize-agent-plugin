@@ -80,13 +80,9 @@ Which situation you are in decides the rest:
 - **CLI** (`simplelocalize --version`): needed for the ongoing sync, and for imports too many or
   too large to pass through MCP (see Step 4). Install instructions are in `cli.md`; for Node
   projects prefer the `@simplelocalize/cli` dev dependency so teammates and CI get the same version.
-- **CLI credentials**: the CLI reads `SIMPLELOCALIZE_API_KEY` from the environment, or the key a
-  `simplelocalize login` stored for this project (CLI 2.13+). If the variable is missing, prefer
-  asking the user to run `simplelocalize login` themselves: it prints a URL and a code, they
-  approve it in SimpleLocalize and pick the project, and the key is stored outside the repository.
-  Do not try to complete it yourself — it waits for the user in a browser. For CI or an older CLI,
-  tell them where to get the key (project → Settings → Credentials → API Key) and to export it
-  themselves. If they paste it into the chat anyway, you may use it for this session, but do not
+- **CLI credentials**: the CLI reads `SIMPLELOCALIZE_API_KEY` from the environment. If it is
+  missing, tell the user where to get the key (project → Settings → Credentials → API Key) and to
+  export it themselves. If they paste it into the chat anyway, you may use it for this session, but do not
   write it into any file.
 
 With neither MCP nor an API key you can still do all the local work (config, scripts, wiring); say
@@ -146,8 +142,7 @@ Create `simplelocalize.yml` from `../simplelocalize/assets/simplelocalize.yml`, 
 keys this project uses:
 
 ```yaml
-# no apiKey here: the CLI reads SIMPLELOCALIZE_API_KEY or a stored `simplelocalize login`
-projectToken: <projectToken>            # public; selects the stored login for this project
+# no apiKey here: the CLI reads SIMPLELOCALIZE_API_KEY
 uploadPath: ./messages/en.json          # source language only
 uploadLanguageKey: en
 uploadFormat: single-language-json
@@ -162,8 +157,8 @@ downloadFormat: single-language-json
   SimpleLocalize; uploading them on every run would overwrite translators' changes with stale
   copies from the repo. `UPDATE_TRANSLATIONS` is right for the source upload because the
   developer changing a string in code means the text changed.
-- Always write `projectToken`. It is public and safe to commit, and it tells the CLI which
-  stored login to use — without it, a developer logged in to several projects gets an error.
+- Write only keys the CLI knows (see `cli.md`): it rejects the whole file on an unknown key, and it
+  does not expand `${...}`, so never add `apiKey: ${SIMPLELOCALIZE_API_KEY}`.
 - Use `{lang}` and `{ns}` to match the layout found in Step 1.
 - When disk names differ from language keys — Android `values/` for the default locale is the
   classic case — add `mappings` (see `cli.md`) instead of renaming languages or folders.
@@ -172,8 +167,7 @@ downloadFormat: single-language-json
 
 Then make it easy to run and safe to commit:
 
-- add `SIMPLELOCALIZE_API_KEY=` to `.env.example` (create it if needed; CI and anyone not using
-  `simplelocalize login` need it) and make sure the real `.env` is in `.gitignore`;
+- add `SIMPLELOCALIZE_API_KEY=` to `.env.example` (create it if needed) and make sure the real `.env` is in `.gitignore`;
 - Node projects: add `"i18n:upload": "simplelocalize upload"` and
   `"i18n:download": "simplelocalize download"` to `package.json` scripts; other stacks: a short
   README section with the two commands is enough.
@@ -233,7 +227,7 @@ SimpleLocalize is set up for <project name> (<n> keys, languages: en, de, fr).
 
 Changed: simplelocalize.yml, .env.example, package.json (i18n:upload, i18n:download), <wiring files>
 Daily use: edit en.json → npm run i18n:upload; get translations → npm run i18n:download
-Still to do: <e.g. run simplelocalize login, run auto-translation, invite translators>
+Still to do: <e.g. export SIMPLELOCALIZE_API_KEY, run auto-translation, invite translators>
 Next: <offer CI automation>
 Project: https://simplelocalize.io/dashboard/projects/?id=<projectToken>
 ```

@@ -44,7 +44,7 @@ A large mismatch usually means the wrong format, or nested JSON being flattened 
 `simplelocalize.yml`:
 
 ```yaml
-apiKey: ${SIMPLELOCALIZE_API_KEY}
+# no apiKey: export SIMPLELOCALIZE_API_KEY instead
 uploadPath: ./locales/en.json
 uploadLanguageKey: en
 uploadFormat: single-language-json
