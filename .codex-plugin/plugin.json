@@ -1,6 +1,6 @@
 {
   "name": "simplelocalize",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Manage software translations with SimpleLocalize: set up a repository end to end, sync files with the CLI, call the REST API, serve translations from the CDN, plus the hosted SimpleLocalize MCP server.",
   "author": {
     "name": "SimpleLocalize",
