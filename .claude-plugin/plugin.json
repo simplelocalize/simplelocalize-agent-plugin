@@ -10,7 +10,7 @@
   },
   "homepage": "https://simplelocalize.io/docs/",
   "privacyPolicyUrl": "https://simplelocalize.io/privacy-policy/",
-  "repository": "https://github.com/simplelocalize/simplelocalize-claude-plugin",
+  "repository": "https://github.com/simplelocalize/simplelocalize-agent-plugin",
   "license": "MIT",
   "keywords": [
     "i18n",

@@ -31,7 +31,7 @@ The plugin bundles this skill with the hosted SimpleLocalize MCP server,
 so Claude can both *know* how SimpleLocalize works and *act* on your project:
 
 ```
-/plugin marketplace add simplelocalize/simplelocalize-claude-plugin
+/plugin marketplace add simplelocalize/simplelocalize-agent-plugin
 /plugin install simplelocalize@simplelocalize
 ```
 
@@ -49,7 +49,7 @@ language).
 ### Codex
 
 ```bash
-codex plugin marketplace add simplelocalize/simplelocalize-claude-plugin
+codex plugin marketplace add simplelocalize/simplelocalize-agent-plugin
 ```
 
 Then open Codex, go to `/plugins`, choose the SimpleLocalize marketplace and install the
@@ -59,7 +59,7 @@ asks you to connect it.
 ### Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/simplelocalize/simplelocalize-claude-plugin
+gemini extensions install https://github.com/simplelocalize/simplelocalize-agent-plugin
 ```
 
 Restart Gemini CLI, then run `/mcp auth simplelocalize` to sign in. The skills in `skills/` are
@@ -70,9 +70,9 @@ loaded automatically.
 Claude Code discovers skills in `~/.claude/skills/` (personal) or `.claude/skills/` (project):
 
 ```bash
-git clone https://github.com/simplelocalize/simplelocalize-claude-plugin
-cp -r simplelocalize-claude-plugin/skills/simplelocalize ~/.claude/skills/
-cp -r simplelocalize-claude-plugin/skills/simplelocalize-setup ~/.claude/skills/   # needs the one above
+git clone https://github.com/simplelocalize/simplelocalize-agent-plugin
+cp -r simplelocalize-agent-plugin/skills/simplelocalize ~/.claude/skills/
+cp -r simplelocalize-agent-plugin/skills/simplelocalize-setup ~/.claude/skills/   # needs the one above
 ```
 
 The agent loads `SKILL.md` when a task mentions SimpleLocalize, and pulls in individual reference
