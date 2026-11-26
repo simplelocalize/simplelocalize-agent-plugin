@@ -1,7 +1,7 @@
 {
   "name": "simplelocalize",
   "displayName": "SimpleLocalize",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Manage software translations with SimpleLocalize: CLI, REST API, Translation Hosting, file formats, i18n library setup, plus the SimpleLocalize MCP server (sign in with your SimpleLocalize account) for managing keys and translations directly from Claude.",
   "author": {
     "name": "SimpleLocalize",
