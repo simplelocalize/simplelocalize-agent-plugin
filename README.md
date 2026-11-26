@@ -18,8 +18,8 @@ endpoints.
 | **File formats** | All 34 formats, framework → format mapping, per-format gotchas |
 | **Options** | Every import/export/auto-translation option flag |
 | **Concepts** | Keys, namespaces, tags, customers, languages, ICU plurals, universal placeholders, glossary |
-| **Integrations** | i18next, next-intl, vue-i18n, Angular, Android, iOS, Flutter, Spring, VS Code, IntelliJ, Figma |
-| **Automation** | GitHub App, GitHub Action, webhooks, in-platform automations, MCP server |
+| **Integrations** | i18next, next-intl, vue-i18n, Angular, Android, iOS, Flutter, Spring, over-the-air SDKs for iOS and Android, Chrome extension, VS Code, IntelliJ, Figma |
+| **Automation** | GitHub App, GitHub Action, webhooks, in-platform automations, MCP server and its prompts |
 | **Recipes** | 12 end-to-end workflows: onboarding, CI, migration, cross-platform, recovery |
 | **Setup** | `simplelocalize-setup` skill: connect a repository to a project end to end — detect the stack, import existing files, write `simplelocalize.yml`, wire the app, auto-translate |
 
@@ -41,6 +41,10 @@ Access is a regular Personal Access Token you can revoke anytime in Security set
 
 Then open your repository and run `/simplelocalize:simplelocalize-setup`, or just ask
 "set up SimpleLocalize in this project".
+
+The MCP server also ships three prompts, which Claude Code lists as slash commands:
+`setup-project`, `localize-component` (takes the component) and `add-language` (takes the
+language).
 
 ### Codex
 
@@ -95,8 +99,9 @@ Finish with a summary of what changed and what is left for me to do.
 ```
 
 The agent imports your files through the MCP server. Later syncs run through the CLI, which needs
-the project API key: export `SIMPLELOCALIZE_API_KEY` yourself (project → Settings → Credentials)
-rather than pasting it into the chat.
+the project API key: run `simplelocalize login` (CLI 2.13+, approves the CLI in your browser), or
+export `SIMPLELOCALIZE_API_KEY` yourself (project → Settings → Credentials) rather than pasting it
+into the chat.
 
 ## Layout
 

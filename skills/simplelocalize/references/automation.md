@@ -223,7 +223,8 @@ claude mcp add --transport http simplelocalize https://api.simplelocalize.io/mcp
 ```
 
 Signing in (OAuth) connects one project: on the consent screen the user picks the project and the
-tools the app may use, and only those tools are listed and callable. With a Personal Access Token
+tools the app may use, and only those tools are listed and callable. A project created with
+`create_project` through that connection is added to it automatically. With a Personal Access Token
 tools work across all the user's projects: call `list_projects` first and pass `projectToken` to the
 other tools, or send an `x-project-token` header to set a default project. With a Project API Key
 tools work on that one project.
@@ -231,7 +232,17 @@ The older npm package `@simplelocalize/simplelocalize-mcp` (run with `npx`) is s
 hosted server.
 
 Covers translation keys, translations, screenshots, auto-translation, jobs and activity, glossary,
-tags, languages, customers, hosting environments, and file import/export.
+tags, languages, customers, hosting environments, file import/export in every current format, and
+setup status (`get_setup_status`: which onboarding steps are done, plus the project token, default
+language, languages, namespaces and CDN URLs an integration needs).
+
+It also ships prompts, which clients show as ready-made commands (slash commands in Claude Code):
+
+| Prompt | Argument | Does |
+|---|---|---|
+| `setup-project` | — | Walk through setting up the connected project in the current codebase |
+| `localize-component` | `component` | Replace hardcoded text in one component with keys and create them in the project |
+| `add-language` | `language` | Add a language to the project and the app |
 
 Use it for conversational key management ("localize this component and push the keys"). Keep the
 CLI for deterministic, repeatable file sync — that is not a job for an agent loop.

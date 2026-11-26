@@ -145,6 +145,58 @@ i18n.use(Backend).use(initReactI18next).init({
 });
 ```
 
+### Mobile apps: over-the-air SDKs
+
+For iOS/macOS and Android, use the OTA SDKs instead of hand-written fetch code. They layer
+published translations over the strings compiled into the app, key by key: anything not published,
+offline starts and failed refreshes fall back to the bundled `.strings` / String Catalog or
+`res/values*/strings.xml`. So they combine with file sync — keep downloading files for the bundle,
+and the SDK adds fixes and new languages without a store release. Point debug builds at `_latest`
+and release builds at `_production` (cached for about an hour). Plurals stay with the bundled
+resources in both SDKs.
+
+**iOS / macOS / tvOS / watchOS** — Swift Package `https://github.com/simplelocalize/simplelocalize-ota-sdk-apple.git`
+(branch `main`, no tagged releases yet), module `SimpleLocalizeOTA`:
+
+```swift
+import SimpleLocalizeOTA
+
+SimpleLocalize.shared.start(SimpleLocalizeConfiguration(
+  projectToken: "5a5b1f...",   // public
+  environment: "_production",
+  fallbackLanguage: "en"
+))
+SimpleLocalize.enableBundleIntegration()   // NSLocalizedString, UIKit, storyboards, XIBs
+```
+
+`enableBundleIntegration()` does **not** reach SwiftUI `Text("key")` or `String(localized:)`; in
+SwiftUI read strings with `Text(simpleLocalized: "home.title")` and add `.simpleLocalizeAware()` so
+views refresh when translations arrive.
+
+**Android** — not on Maven yet: clone `https://github.com/simplelocalize/simplelocalize-ota-sdk-android.git`
+next to the app and include it as a Gradle module (ask before adding it — it is new code in the
+build):
+
+```kotlin
+// settings.gradle.kts
+include(":simplelocalize-ota")
+project(":simplelocalize-ota").projectDir = file("../simplelocalize-ota-sdk-android/simplelocalize-ota")
+// app/build.gradle.kts: implementation(project(":simplelocalize-ota"))
+
+// Application.onCreate
+SimpleLocalize.start(this, SimpleLocalizeConfiguration(
+  projectToken = "5a5b1f...", environment = "_production", fallbackLanguage = "en"))
+
+// base Activity: getString(R.string.…), XML layouts and Compose stringResource go through the SDK
+override fun attachBaseContext(newBase: Context) {
+  super.attachBaseContext(SimpleLocalize.wrapContext(newBase))
+}
+```
+
+With `wrapContext`, the translation key is the resource entry name (`R.string.home_title` →
+`home_title`), which is what an `android-strings` import already creates. Views on screen are not
+redrawn on their own: `SimpleLocalize.addOnTranslationsChangedListener { recreate() }`.
+
 ### Reporting missing keys back (development only)
 
 i18next's `saveMissing` can create keys in SimpleLocalize as you code, via
@@ -182,7 +234,24 @@ If that trade-off is unacceptable, drop `saveMissing` and push keys from CI with
 | **MCP server** | Exposes the API as tools for Claude/Copilot/Cursor — see `automation.md`. |
 | **Figma plugin** | Push text layers as keys, pull translations back, upload screenshots. |
 | **Sketch plugin** | Same concept for Sketch. |
-| **In-context editor** | A `<script>` tag on your site that lets people edit translations in place. |
+| **Chrome extension** | Highlights translations on your website and edits, reviews and screenshots them in Chrome's side panel. |
+| **In-context editor** | **Deprecated** — replaced by the Chrome extension; do not add it to new projects. |
+
+### Chrome extension
+
+The page tells the extension which project and language it shows, with one hidden element —
+usually only in development or staging builds:
+
+```html
+<div data-simplelocalize-project-token="YOUR_PROJECT_TOKEN" data-simplelocalize-language="de" hidden></div>
+```
+
+Set `data-simplelocalize-language` to the language the page currently renders (bind it to the
+i18n library's current locale). The extension matches translations by their text in that language,
+or by a `data-translation-key` attribute (optional `data-translation-namespace`) on the element —
+add those only if text matching is ambiguous. The project token is public. Each user installs the
+extension from the Chrome Web Store and signs in with their own personal access token; that part
+is not something to automate.
 
 ## Custom hosting server
 
@@ -195,5 +264,5 @@ over delivery, retention or region. Settings → Hosting, or
 Per-framework walkthroughs live at `https://simplelocalize.io/docs/integrations/<name>/`, e.g.
 `/i18next/`, `/next-intl/`, `/vuejs/vue-i18n/`, `/android/`, `/ios-macos/`, `/java/spring-boot/`,
 `/django/`, `/format-js/`, `/angular/ngx-translate/`, `/astro/astro-i18next/`, `/shopify/`,
-`/webflow/`, `/figma/`, `/vscode/`, `/intellij/`, `/in-context-editor/`,
-`/model-context-protocol/`.
+`/webflow/`, `/figma/`, `/vscode/`, `/intellij/`, `/chrome-extension/`, `/ios-macos-ota/`,
+`/android-ota/`, `/model-context-protocol/`.

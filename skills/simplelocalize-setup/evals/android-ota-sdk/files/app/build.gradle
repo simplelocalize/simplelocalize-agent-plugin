@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.example.fittrack'
+    compileSdk 34
+    defaultConfig { applicationId "com.example.fittrack"; minSdk 24; targetSdk 34 }
+}

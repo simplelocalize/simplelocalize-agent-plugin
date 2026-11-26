@@ -30,10 +30,13 @@ while asking at none risks importing the wrong files into a real project.
 
 Some actions still need their own explicit yes, because they are hard to undo or cost money:
 replacing existing translations, auto-translation (it uses the plan's character quota), publishing
-to `_production`, deleting or moving files, and installing a new i18n library. A request in the
-user's own message already is that yes — "auto-translate the missing languages" in a setup prompt
-means do it, for the languages it names — so do not ask again; anything beyond what they asked
-(other languages, `_production`, replace options) still needs one.
+to `_production`, deleting or moving files, and adding a new dependency (an i18n library, an
+over-the-air SDK). A request in the user's own message for that action already is that yes —
+"auto-translate the missing languages" in a setup prompt means do it, for the languages it names —
+so do not ask again; anything beyond what they asked (other languages, `_production`, replace
+options) still needs one. A goal is not a request for a particular way to reach it: "we want to fix
+typos without a store release" tells you which option to propose, not that the user agreed to the
+new dependency it brings.
 
 If you cannot ask (a non-interactive run), take the most conservative path: do everything that
 is local and reversible, do the listed actions only where the user's message asked for them, and
@@ -71,27 +74,34 @@ Which situation you are in decides the rest:
 
 ## Step 2 — Check what you have access to
 
-- **SimpleLocalize MCP tools** (`get_project`, `import_translations`, …): preferred for setting
-  up the project — no API key in the shell, and every call is scoped to what the user granted.
-- **CLI** (`simplelocalize --version`): needed for the ongoing sync, and for imports the MCP tool
-  cannot take (see Step 4). Install instructions are in `cli.md`; for Node projects prefer the
-  `@simplelocalize/cli` dev dependency so teammates and CI get the same version.
-- **`SIMPLELOCALIZE_API_KEY`** in the environment: the CLI reads it automatically when the config
-  has no `apiKey`. If it is missing, tell the user where to get it (project → Settings →
-  Credentials → API Key) and to export it themselves. If they paste it into the chat anyway, you
-  may use it for this session, but do not write it into any file.
+- **SimpleLocalize MCP tools** (`get_setup_status`, `import_translations`, …): preferred for
+  setting up the project — no API key in the shell, and every call is scoped to what the user
+  granted.
+- **CLI** (`simplelocalize --version`): needed for the ongoing sync, and for imports too many or
+  too large to pass through MCP (see Step 4). Install instructions are in `cli.md`; for Node
+  projects prefer the `@simplelocalize/cli` dev dependency so teammates and CI get the same version.
+- **CLI credentials**: the CLI reads `SIMPLELOCALIZE_API_KEY` from the environment, or the key a
+  `simplelocalize login` stored for this project (CLI 2.13+). If the variable is missing, prefer
+  asking the user to run `simplelocalize login` themselves: it prints a URL and a code, they
+  approve it in SimpleLocalize and pick the project, and the key is stored outside the repository.
+  Do not try to complete it yourself — it waits for the user in a browser. For CI or an older CLI,
+  tell them where to get the key (project → Settings → Credentials → API Key) and to export it
+  themselves. If they paste it into the chat anyway, you may use it for this session, but do not
+  write it into any file.
 
 With neither MCP nor an API key you can still do all the local work (config, scripts, wiring); say
 clearly that the import is the one step left for the user.
 
 ## Step 3 — Project and languages
 
-**Project.** If the user gave a project token (dashboard prompts include it), use that project and
-call `get_project` to see its languages and key count. Otherwise call `list_projects` and ask which
-one. Create a project with `create_project` only when the user wants a new one. A connection
-limited to selected projects cannot reach a project created afterwards; if calls to the new
-project fail with "This connection doesn't include project", ask the user to add it under
-profile menu → Security → Connected apps, or to create it in the dashboard instead.
+**Project.** If the user gave a project token (dashboard prompts include it), use that project.
+Otherwise call `list_projects` and ask which one. Then call `get_setup_status`: it shows which
+setup steps are already done (keys imported, languages, default language, translations, app
+connected, automation, team) and the details the later steps need — default language, languages,
+namespaces and the CDN URL of each environment. `get_project` adds the key count.
+
+Create a project with `create_project` only when the user wants a new one. The connection then
+includes more than one project, so pass `projectToken` on every call.
 
 If the project already has keys, it is not a fresh setup: say so and confirm before importing,
 because imports into a live project change what translators and apps see.
@@ -100,28 +110,27 @@ because imports into a live project change what translators and apps see.
 disk (or the mapped key, Step 5). Do not rename or delete existing project languages without
 asking — other apps may depend on them.
 
-The **default language** (auto-translation source and CDN fallback) cannot be set through the MCP
-tools. If the project has none, ask the user to mark the source language as default in the
-Languages tab before auto-translating.
+Then make the source language the project's **default language** with `update_language`
+(`isDefault: true`), if it is not already. Auto-translation translates from it and the CDN falls
+back to it, so set it before Step 7 rather than leaving it to the user. If the project already has
+a different default language, ask before changing it — other apps may rely on that fallback.
 
 ## Step 4 — Import what already exists
 
 Import the source language first, then the other languages, so the key set is defined by the
 source and the other files only fill in translations.
 
-**MCP `import_translations`** — use it when the format is in its `uploadFormat` list and the files
-are small. File content passes through the conversation, so for more than ~20 files or anything
-over a few hundred KB, use the CLI instead.
+**MCP `import_translations`** — takes every current file format, so use it when the files are
+small. File content passes through the conversation, so for more than ~20 files or anything over a
+few hundred KB, use the CLI instead.
 
 - single-language formats: pass `languageKey`; for folder-per-language layouts pass `namespace`
   (the file name without extension);
 - multi-language formats: no `languageKey`;
-- binary formats (Excel): `contentBase64`.
+- binary formats (Excel, `xcloc`): `contentBase64`.
 
-**CLI `upload`** — use it for formats the MCP tool does not list (for example `arb`,
-`xliff:1.2`, `xliff:2`, `project-json`, `xcloc`, `markdown`, `translation-as-file`), for many or
-large files, or when MCP is not available. The `{lang}`/`{ns}` placeholders let one command
-upload every file.
+**CLI `upload`** — use it for many or large files, or when MCP is not available. The
+`{lang}`/`{ns}` placeholders let one command upload every file.
 
 In a fresh project, leave the replace options off (`REPLACE_TRANSLATION_IF_FOUND` in MCP,
 `UPDATE_TRANSLATIONS` on a one-off CLI upload of target languages): there is nothing to replace,
@@ -137,7 +146,8 @@ Create `simplelocalize.yml` from `../simplelocalize/assets/simplelocalize.yml`, 
 keys this project uses:
 
 ```yaml
-# no apiKey here: the CLI reads SIMPLELOCALIZE_API_KEY from the environment
+# no apiKey here: the CLI reads SIMPLELOCALIZE_API_KEY or a stored `simplelocalize login`
+projectToken: <projectToken>            # public; selects the stored login for this project
 uploadPath: ./messages/en.json          # source language only
 uploadLanguageKey: en
 uploadFormat: single-language-json
@@ -152,6 +162,8 @@ downloadFormat: single-language-json
   SimpleLocalize; uploading them on every run would overwrite translators' changes with stale
   copies from the repo. `UPDATE_TRANSLATIONS` is right for the source upload because the
   developer changing a string in code means the text changed.
+- Always write `projectToken`. It is public and safe to commit, and it tells the CLI which
+  stored login to use — without it, a developer logged in to several projects gets an error.
 - Use `{lang}` and `{ns}` to match the layout found in Step 1.
 - When disk names differ from language keys — Android `values/` for the default locale is the
   classic case — add `mappings` (see `cli.md`) instead of renaming languages or folders.
@@ -160,8 +172,8 @@ downloadFormat: single-language-json
 
 Then make it easy to run and safe to commit:
 
-- add `SIMPLELOCALIZE_API_KEY=` to `.env.example` (create it if needed) and make sure the real
-  `.env` is in `.gitignore`;
+- add `SIMPLELOCALIZE_API_KEY=` to `.env.example` (create it if needed; CI and anyone not using
+  `simplelocalize login` need it) and make sure the real `.env` is in `.gitignore`;
 - Node projects: add `"i18n:upload": "simplelocalize upload"` and
   `"i18n:download": "simplelocalize download"` to `package.json` scripts; other stacks: a short
   README section with the two commands is enough.
@@ -172,12 +184,16 @@ Two models (details and code in `integrations.md`); ask which one if the user ha
 
 - **File sync (default)** — the app keeps loading local files; `simplelocalize download` updates
   them. Usually no app code changes at all when files already exist.
-- **Runtime fetch from the CDN** — translations update without a redeploy. Load from
+- **Runtime fetch from the CDN** — translations update without a redeploy. Take the URL of each
+  environment from `get_setup_status` (`cdnUrls`) rather than building it by hand; the shape is
   `https://cdn.simplelocalize.io/{projectToken}/{environment}/{language}` (append `/{namespace}`
   for namespaced projects — check `translation-hosting.md`). Use `_latest` in development and
   `_production` in production, and keep bundled source-language files as a fallback so the app
   still renders if the CDN is unreachable. The project token is public and safe in client code;
   the API key never is.
+- **Mobile apps (iOS, Android)** — keep file sync for the strings compiled into the app, and if
+  the user wants fixes without a store release, add the over-the-air SDK on top (see
+  "Mobile apps: over-the-air SDKs" in `integrations.md`). It is a new dependency, so ask first.
 
 Touch as little app code as possible: change the loader, not the components.
 
@@ -185,9 +201,10 @@ Touch as little app code as possible: change the loader, not the components.
 
 1. **Auto-translate (ask first).** Confirm the target languages, then `start_auto_translation`
    with explicit `languageKeys` — without them it translates every language. It uses the provider
-   last used in the web app; if it fails with a provider or configuration error, pass the message
-   on and point the user to project Settings → Auto-translation rather than retrying. Watch progress with
-   `list_jobs`.
+   last used in the web app; in a fresh project, languages without one default to Google
+   Translate, translating from the project's default language (set in Step 3). If it fails with a
+   provider or configuration error, pass the message on and point the user to project Settings →
+   Auto-translation rather than retrying. Watch progress with `list_jobs`.
 2. **Get the result into the app.**
    - File sync: run `simplelocalize download` (or `npm run i18n:download`) and show the diff.
    - CDN: `publish_translations` with `environmentKey: _latest` once, after all changes. Publish to `_production`
@@ -196,19 +213,27 @@ Touch as little app code as possible: change the loader, not the components.
 ## Step 8 — Offer automation
 
 Do not set this up unasked; offer it in the summary. For GitHub, the GitHub App (no secrets, opens
-PRs with translations) or the GitHub Action; other CI runs the same two CLI commands. Templates
+PRs with translations) or the GitHub Action; other CI runs the same two CLI commands. The App
+itself is connected by the user in project Settings → Integrations; you can write its
+`simplelocalize-github.yml`.
+
+For web apps, also offer the Chrome extension for editing translations on the live page: you add
+the hidden project/language element to the development or staging layout (see "Chrome extension"
+in `integrations.md`); each translator installs the extension and signs in themselves. Templates
 are in `automation.md`.
 
 ## Step 9 — Summarize
 
-End with a short summary the user can act on:
+Call `get_setup_status` once more: the steps it still reports as not done are the "Still to do"
+and "Next" lines, so the summary matches what the dashboard shows. End with a short summary the
+user can act on:
 
 ```
 SimpleLocalize is set up for <project name> (<n> keys, languages: en, de, fr).
 
 Changed: simplelocalize.yml, .env.example, package.json (i18n:upload, i18n:download), <wiring files>
 Daily use: edit en.json → npm run i18n:upload; get translations → npm run i18n:download
-Still to do: <e.g. export SIMPLELOCALIZE_API_KEY, set default language, run auto-translation>
+Still to do: <e.g. run simplelocalize login, run auto-translation, invite translators>
 Next: <offer CI automation>
 Project: https://simplelocalize.io/dashboard/projects/?id=<projectToken>
 ```

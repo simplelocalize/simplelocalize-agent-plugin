@@ -44,6 +44,13 @@ Read the key from the environment (`SIMPLELOCALIZE_API_KEY`), never inline it in
 file. In CI use a repository secret. If a user pastes a key into the conversation, use it for the
 task but do not write it into any file you create.
 
+On a developer machine, `simplelocalize login` (CLI 2.13+) replaces the exported key: the user
+approves the CLI in a browser and picks a project, and the key is stored per project in
+`~/.simplelocalize/credentials.json`. It needs the user at the browser, so ask them to run it
+rather than running it yourself. The CLI takes the first key it finds: `--apiKey`, then `apiKey`
+in `simplelocalize.yml`, then `SIMPLELOCALIZE_API_KEY`, then the stored login — the
+`projectToken` field in `simplelocalize.yml` picks which stored login (see `references/cli.md`).
+
 ## Most common tasks
 
 Install the CLI (macOS/Linux/WSL; see `references/cli.md` for Windows and npm):

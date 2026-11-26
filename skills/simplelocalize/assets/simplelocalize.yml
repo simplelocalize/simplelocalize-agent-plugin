@@ -7,6 +7,9 @@
 # Do NOT commit a real API key. Read it from the environment, or keep this file untracked.
 
 apiKey: ${SIMPLELOCALIZE_API_KEY}
+# Public project token. CLI 2.13+ uses it to pick the key stored by `simplelocalize login`
+# (needed when you are logged in to several projects). Safe to commit.
+# projectToken: <projectToken>
 
 # ---------------------------------------------------------------- upload
 # Push the SOURCE language only. Let the platform own the translations.

@@ -24,8 +24,8 @@ simplelocalize status --apiKey "$SIMPLELOCALIZE_API_KEY"
 simplelocalize init
 ```
 
-Then set the default language in the Languages tab — auto-translation and hosting fallbacks depend
-on it.
+Then set the default language in the Languages tab (or with the MCP `update_language` tool,
+`isDefault: true`) — auto-translation and hosting fallbacks depend on it.
 
 This is the one time it is right to upload every language. From here on, push only the source
 language.
