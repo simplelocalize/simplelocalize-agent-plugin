@@ -3,17 +3,17 @@
 Official command-line tool. Java + Picocli, shipped as a **native binary** (GraalVM), so there is
 no JVM requirement in the normal case. Repo: https://github.com/simplelocalize/simplelocalize-cli
 
-Flags below are taken from the CLI sources (v2.11.2) and are authoritative — several have short
+Flags below are taken from the CLI sources (v2.12.0) and are authoritative — several have short
 aliases the docs site does not mention.
 
 ## Install
 
 ```bash
 # macOS / Linux / Windows (WSL)
-curl -s https://get.simplelocalize.io/2.11/install | bash
+curl -s https://get.simplelocalize.io/2.12/install | bash
 
 # Windows (PowerShell)
-. { iwr -useb https://get.simplelocalize.io/2.11/install-windows } | iex;
+. { iwr -useb https://get.simplelocalize.io/2.12/install-windows } | iex;
 
 # npm wrapper (downloads the right native binary into node_modules/.bin)
 npm install @simplelocalize/cli
@@ -235,12 +235,12 @@ on download.
 Works with any runner — install the binary, then call it:
 
 ```bash
-curl -s https://get.simplelocalize.io/2.11/install | bash
+curl -s https://get.simplelocalize.io/2.12/install | bash
 simplelocalize upload --apiKey "$SIMPLELOCALIZE_API_KEY" ...
 ```
 
 For GitHub specifically, prefer the official action or the GitHub App — see `automation.md`.
-Pin the CLI version (`.../2.11/install`) so a pipeline cannot drift onto a new major.
+Pin the CLI version (`.../2.12/install`) so a pipeline cannot drift onto a new major.
 
 ## Troubleshooting
 

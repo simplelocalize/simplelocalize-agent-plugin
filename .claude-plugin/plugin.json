@@ -1,0 +1,29 @@
+{
+  "name": "simplelocalize",
+  "displayName": "SimpleLocalize",
+  "version": "1.0.0",
+  "description": "Manage software translations with SimpleLocalize: CLI, REST API, Translation Hosting, file formats, i18n library setup, plus the SimpleLocalize MCP server (sign in with your SimpleLocalize account) for managing keys and translations directly from Claude.",
+  "author": {
+    "name": "SimpleLocalize",
+    "email": "contact@simplelocalize.io",
+    "url": "https://simplelocalize.io"
+  },
+  "homepage": "https://simplelocalize.io/docs/",
+  "privacyPolicyUrl": "https://simplelocalize.io/privacy-policy/",
+  "repository": "https://github.com/simplelocalize/simplelocalize-claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "i18n",
+    "l10n",
+    "localization",
+    "translations",
+    "simplelocalize"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "mcpServers": {
+    "simplelocalize": {
+      "type": "http",
+      "url": "https://api.simplelocalize.io/mcp"
+    }
+  }
+}

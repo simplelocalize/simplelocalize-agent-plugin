@@ -1,0 +1,4 @@
+{
+  "home": { "title": "Willkommen bei Acme", "cta": "Kostenlos testen" },
+  "nav": { "pricing": "Preise", "blog": "Blog", "login": "Anmelden" }
+}

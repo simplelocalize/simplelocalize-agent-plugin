@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: nextjs-next-intl-import
+expected_outcome: |
+  Next.js + next-intl project with nested messages/en.json and partial messages/de.json is connected to project a1b2c3d4e5f6: en imported first then de as single-language-json, languages fr and pl created, a simplelocalize.yml with no API key that uploads only en and downloads messages/{lang}.json keeping nested JSON, an .env.example with SIMPLELOCALIZE_API_KEY, npm scripts for upload/download, next-intl locales extended to fr and pl, and a summary with remaining steps.
+context:
+  scaffold_script: place-files.sh

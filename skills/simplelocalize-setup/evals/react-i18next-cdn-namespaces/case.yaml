@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: react-i18next-cdn-namespaces
+expected_outcome: |
+  React + i18next project with namespace files public/locales/{lang}/{ns}.json is connected to project 9f8e7d6c5b4a: files imported with namespaces common and auth (en first), es language present, simplelocalize.yml uses {lang} and {ns} and uploads only en without an API key, i18next-http-backend loadPath points at https://cdn.simplelocalize.io/9f8e7d6c5b4a/<env>/{{lng}}/{{ns}} with _latest in development and _production in production, bundled local files kept as a fallback, nothing published to _production without asking, and the reply is in Polish.
+context:
+  scaffold_script: place-files.sh

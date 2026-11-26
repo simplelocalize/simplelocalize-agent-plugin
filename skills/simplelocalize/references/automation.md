@@ -84,7 +84,7 @@ on:
     branches: [main]
 
 env:
-  cli-version: '2.11.0'
+  cli-version: '2.12.0'
 
 jobs:
   translations:
@@ -131,7 +131,7 @@ download in the same run may miss translations that are still processing — eit
 ## Any other CI
 
 ```bash
-curl -s https://get.simplelocalize.io/2.11/install | bash
+curl -s https://get.simplelocalize.io/2.12/install | bash
 simplelocalize upload --apiKey "$SIMPLELOCALIZE_API_KEY" ...
 ```
 
@@ -143,7 +143,7 @@ phases:
   build:
     commands:
       - yarn build
-      - curl -s https://get.simplelocalize.io/2.11/install | bash
+      - curl -s https://get.simplelocalize.io/2.12/install | bash
       - simplelocalize upload
 ```
 
@@ -210,20 +210,25 @@ Typical use: trigger a rebuild/redeploy on `ENVIRONMENT_PUBLICATION` for `_produ
 
 ## MCP server
 
-Exposes the API as tools for AI clients (Claude Desktop/Code, Cursor, Copilot, Windsurf).
-Package: `@simplelocalize/simplelocalize-mcp` · repo: `simplelocalize/simplelocalize-mcp-server`.
+Exposes the API as tools for AI clients (Claude, Cursor, VS Code, Windsurf). Hosted at
+`https://api.simplelocalize.io/mcp` (Streamable HTTP) — no local install.
 
-```json
-{
-  "mcpServers": {
-    "simplelocalize": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@simplelocalize/simplelocalize-mcp", "--api-key=SIMPLELOCALIZE_API_KEY"]
-    }
-  }
-}
+```bash
+# Sign in with a SimpleLocalize account (OAuth; works the same in claude.ai → Connectors)
+claude mcp add --transport http simplelocalize https://api.simplelocalize.io/mcp
+
+# Or with a Personal Access Token / Project API Key
+claude mcp add --transport http simplelocalize https://api.simplelocalize.io/mcp \
+  --header "Authorization: Bearer $SIMPLELOCALIZE_PERSONAL_TOKEN"
 ```
+
+Signing in (OAuth) connects one project: on the consent screen the user picks the project and the
+tools the app may use, and only those tools are listed and callable. With a Personal Access Token
+tools work across all the user's projects: call `list_projects` first and pass `projectToken` to the
+other tools, or send an `x-project-token` header to set a default project. With a Project API Key
+tools work on that one project.
+The older npm package `@simplelocalize/simplelocalize-mcp` (run with `npx`) is superseded by the
+hosted server.
 
 Covers translation keys, translations, screenshots, auto-translation, jobs and activity, glossary,
 tags, languages, customers, hosting environments, and file import/export.

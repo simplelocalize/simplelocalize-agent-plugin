@@ -11,7 +11,7 @@ The same format string is used everywhere: CLI `--uploadFormat`/`--downloadForma
 
 ## All formats
 
-33 values. "Multi-language" means one file carries several languages at once.
+34 values. "Multi-language" means one file carries several languages at once.
 
 | Value | Format | Multi-language |
 |---|---|---|
@@ -20,6 +20,7 @@ The same format string is used everywhere: CLI `--uploadFormat`/`--downloadForma
 | `json` | generic JSON | no |
 | `browser-extension-json` | `messages.json` for Chrome/Firefox/Edge/Safari extensions | no |
 | `simplelocalize-json` | SimpleLocalize's own JSON, carries key metadata | no |
+| `project-json` | versioned JSON: keys, all languages and key metadata in one file | **yes** |
 | `excel` | `.xlsx` spreadsheet | **yes** |
 | `csv-translations` | CSV with a `key` column + one column per language | **yes** |
 | `tsv` | tab-separated equivalent of `csv-translations` | **yes** |
@@ -63,6 +64,7 @@ The same format string is used everywhere: CLI `--uploadFormat`/`--downloadForma
 | i18next, react-i18next, next-i18next, vue-i18n, next-intl | `single-language-json` |
 | FormatJS / react-intl (extracted output) | `simplelocalize-json` |
 | Offline / mobile app loading everything at once | `multi-language-json` |
+| Backup, migration between projects, import with descriptions/tags | `project-json` |
 | Android | `android-strings` |
 | iOS / macOS (modern) | `localizable-xcstrings` |
 | iOS / macOS (legacy) | `localizable-strings` + `localizable-strings-dict` |
@@ -96,7 +98,8 @@ Export flat by default; add `WRITE_NESTED` to restore the nesting.
 
 ### `simplelocalize-json`
 
-The only format that round-trips key **metadata**:
+The single-language format that round-trips key **metadata** (for every language in one file, use
+`project-json`):
 
 ```json
 {
@@ -117,6 +120,25 @@ The only format that round-trips key **metadata**:
   since JSON object keys must be unique.
 
 This is also the format `simplelocalize extract` writes.
+
+### `project-json`
+
+Keys, translations in **all languages** and metadata (description, tags, character limit, lock,
+attributes) in one versioned file. The best choice for backups, moving keys between projects, and
+uploading source strings together with translator context. Namespace is a field, not a key prefix.
+
+```json
+{
+  "version": 1,
+  "keys": [
+    { "key": "signup.button", "translations": { "en": { "text": "Sign up", "reviewStatus": "REVIEWED" }, "pl": "Zarejestruj się" } },
+    { "key": "signup.email", "namespace": "common", "translations": { "en": "Email", "pl": "Adres e-mail" } }
+  ]
+}
+```
+
+A translation is either a plain string or an object with `text` and `reviewStatus`. Multi-language:
+do not combine it with `--uploadLanguageKey` or a `{lang}` placeholder.
 
 ### `csv-translations`
 

@@ -1,0 +1,10 @@
+{
+  "home": {
+    "title": "Welcome to Acme",
+    "subtitle": "Ship faster with fewer meetings",
+    "cta": "Start free trial"
+  },
+  "nav": { "pricing": "Pricing", "blog": "Blog", "login": "Log in" },
+  "cart": { "items": "{count, plural, one {# item} other {# items}}" },
+  "footer": { "copyright": "© {year} Acme Inc." }
+}

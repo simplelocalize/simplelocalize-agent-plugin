@@ -28,6 +28,9 @@ Rules that follow from the table:
   credential. The CDN needs only the project token, which is safe to expose.
 - Prefer the CLI over hand-rolled API calls for anything file-shaped — it already handles
   `{lang}`/`{ns}` placeholders, format conversion, and multi-file uploads.
+- If the `simplelocalize` MCP tools are available in this session (installed with this plugin),
+  use them instead of curl for conversational key and translation management — creating keys
+  while localizing a component, filling or reviewing translations, starting auto-translation.
 
 ## Credentials
 
@@ -46,7 +49,7 @@ task but do not write it into any file you create.
 Install the CLI (macOS/Linux/WSL; see `references/cli.md` for Windows and npm):
 
 ```bash
-curl -s https://get.simplelocalize.io/2.11/install | bash
+curl -s https://get.simplelocalize.io/2.12/install | bash
 ```
 
 **Push source strings up, pull translations back down** — the core loop:
@@ -136,7 +139,7 @@ Helper in `scripts/`: `slapi.sh` (authenticated curl wrapper).
   server all use `/api/v2/jobs/auto-translate`, `/api/v2/jobs`, `/api/v2/jobs/{jobId}`. The v1
   paths still respond, so old code is not broken — but write **v2** in anything new.
   The spec's `uploadFormat`/`downloadFormat` enums are incomplete; `references/file-formats.md`
-  carries the full 33-value list, and `GET /api/v1/file-formats` (public, no auth) confirms it live.
+  carries the full 34-value list, and `GET /api/v1/file-formats` (public, no auth) confirms it live.
 - Verify a format string against `references/file-formats.md` before running an upload. An unknown
   format fails with `Cannot find proper format for: <value>`.
 - Publishing is expensive and rate-limited to 10 req/min per project. Do not publish in a loop;

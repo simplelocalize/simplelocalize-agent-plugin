@@ -1,0 +1,17 @@
+{
+  "name": "simplelocalize",
+  "description": "Official SimpleLocalize plugins for Claude Code",
+  "owner": {
+    "name": "SimpleLocalize",
+    "email": "contact@simplelocalize.io",
+    "url": "https://simplelocalize.io"
+  },
+  "plugins": [
+    {
+      "name": "simplelocalize",
+      "source": "./",
+      "category": "development",
+      "tags": ["i18n", "localization", "translations", "mcp"]
+    }
+  ]
+}

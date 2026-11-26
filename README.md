@@ -12,69 +12,120 @@ endpoints.
 
 | Area | Contents |
 |---|---|
-| **CLI** | Every command and flag (from the v2.11.2 sources), `simplelocalize.yml`, key extraction, CI/CD, troubleshooting |
+| **CLI** | Every command and flag (from the v2.12.0 sources), `simplelocalize.yml`, key extraction, CI/CD, troubleshooting |
 | **REST API** | Auth, rate limits, response envelope, worked examples, plus a full endpoint reference generated from the OpenAPI spec |
 | **Translation Hosting** | CDN URL structure, environments, publishing, tag- and customer-scoped resources |
-| **File formats** | All 33 formats, framework → format mapping, per-format gotchas |
+| **File formats** | All 34 formats, framework → format mapping, per-format gotchas |
 | **Options** | Every import/export/auto-translation option flag |
 | **Concepts** | Keys, namespaces, tags, customers, languages, ICU plurals, universal placeholders, glossary |
 | **Integrations** | i18next, next-intl, vue-i18n, Angular, Android, iOS, Flutter, Spring, VS Code, IntelliJ, Figma |
 | **Automation** | GitHub App, GitHub Action, webhooks, in-platform automations, MCP server |
 | **Recipes** | 12 end-to-end workflows: onboarding, CI, migration, cross-platform, recovery |
+| **Setup** | `simplelocalize-setup` skill: connect a repository to a project end to end — detect the stack, import existing files, write `simplelocalize.yml`, wire the app, auto-translate |
 
 ## Install
+
+### As a Claude Code plugin (recommended)
+
+The plugin bundles this skill with the hosted SimpleLocalize MCP server,
+so Claude can both *know* how SimpleLocalize works and *act* on your project:
+
+```
+/plugin marketplace add simplelocalize/simplelocalize-claude-plugin
+/plugin install simplelocalize@simplelocalize
+```
+
+The MCP server is hosted at `https://api.simplelocalize.io/mcp`, so nothing runs locally. On first
+use, run `/mcp` in Claude Code, choose `simplelocalize` and sign in with your SimpleLocalize account.
+Access is a regular Personal Access Token you can revoke anytime in Security settings.
+
+Then open your repository and run `/simplelocalize:simplelocalize-setup`, or just ask
+"set up SimpleLocalize in this project".
+
+### As a standalone skill
 
 Claude Code discovers skills in `~/.claude/skills/` (personal) or `.claude/skills/` (project):
 
 ```bash
-git clone https://github.com/<you>/simplelocalize-claude-skill ~/.claude/skills/simplelocalize
-```
-
-Or as a submodule in a project:
-
-```bash
-git submodule add https://github.com/<you>/simplelocalize-claude-skill .claude/skills/simplelocalize
+git clone https://github.com/simplelocalize/simplelocalize-claude-plugin
+cp -r simplelocalize-claude-plugin/skills/simplelocalize ~/.claude/skills/
+cp -r simplelocalize-claude-plugin/skills/simplelocalize-setup ~/.claude/skills/   # needs the one above
 ```
 
 The agent loads `SKILL.md` when a task mentions SimpleLocalize, and pulls in individual reference
 files only as needed.
 
+## Quick start
+
+Open your repository in Claude Code and paste this prompt. In SimpleLocalize, an empty project's
+**AI agent** option gives you the same prompt with your project token and languages filled in:
+
+```text
+Set up SimpleLocalize in this repository.
+Project: "My App" (project token: <your project token>)
+Source language: en. Target languages: de, fr.
+
+Use the SimpleLocalize MCP tools, and the simplelocalize-setup skill if it is installed:
+1. Detect the framework and i18n library. If there is none, propose one and ask before installing it.
+2. Find the existing translation files and pick the matching SimpleLocalize file format.
+3. Import the source language first, then the existing translations, into the project.
+4. Create simplelocalize.yml without an API key. The CLI reads it from the SIMPLELOCALIZE_API_KEY environment variable; never write the key to a file.
+5. Ask whether to load translations from the CDN or keep bundled files, then wire it up.
+6. Ask before auto-translating, publishing to _production, deleting files or overwriting existing translations.
+Finish with a summary of what changed and what is left for me to do.
+```
+
+The agent imports your files through the MCP server. Later syncs run through the CLI, which needs
+the project API key: export `SIMPLELOCALIZE_API_KEY` yourself (project → Settings → Credentials)
+rather than pasting it into the chat.
+
 ## Layout
 
 ```
-SKILL.md                             entry point: decision rules, credentials, common tasks
-references/
-  cli.md                             commands, flags, config file, extraction, troubleshooting
-  rest-api.md                        API guide with worked curl examples
-  rest-api-endpoints.md              generated endpoint reference (58 operations)
-  translation-hosting.md             CDN, environments, publishing
-  file-formats.md                    all formats + framework mapping
-  options.md                         import/export/auto-translation flags
-  concepts.md                        domain model, ICU plurals, universal placeholders
-  integrations.md                    per-framework wiring
-  automation.md                      GitHub App/Action, webhooks, automations, MCP
-  recipes.md                         end-to-end workflows
-scripts/
-  generate_api_reference.py          regenerate the endpoint reference from OpenAPI
-  slapi.sh                           authenticated curl wrapper
-assets/
-  simplelocalize.yml                 annotated CLI config template
-  simplelocalize-github.yml          annotated GitHub App config template
-  openapi.json                       vendored OpenAPI spec
+.claude-plugin/
+  plugin.json                        plugin manifest: hosted MCP server
+  marketplace.json                   marketplace listing this repo as a plugin
+skills/simplelocalize/
+  SKILL.md                           entry point: decision rules, credentials, common tasks
+  references/
+    cli.md                           commands, flags, config file, extraction, troubleshooting
+    rest-api.md                      API guide with worked curl examples
+    rest-api-endpoints.md            generated endpoint reference (66 operations)
+    translation-hosting.md           CDN, environments, publishing
+    file-formats.md                  all formats + framework mapping
+    options.md                       import/export/auto-translation flags
+    concepts.md                      domain model, ICU plurals, universal placeholders
+    integrations.md                  per-framework wiring
+    automation.md                    GitHub App/Action, webhooks, automations, MCP
+    recipes.md                       end-to-end workflows
+  scripts/
+    generate_api_reference.py        regenerate the endpoint reference from OpenAPI
+    slapi.sh                         authenticated curl wrapper
+  assets/
+    simplelocalize.yml               annotated CLI config template
+    simplelocalize-github.yml        annotated GitHub App config template
+    openapi.json                     vendored OpenAPI spec
+skills/simplelocalize-setup/
+  SKILL.md                           step-by-step setup of SimpleLocalize in a repository
+  evals/                             test cases (claude plugin eval)
 ```
+
+Each skill lives in its own folder under `skills/`; a plugin ignores a `SKILL.md` at the repository
+root once a `skills/` folder exists.
 
 ## Keeping it current
 
 The endpoint reference is generated, not hand-written:
 
 ```bash
+cd skills/simplelocalize
 python3 scripts/generate_api_reference.py --fetch   # download a fresh spec and rebuild
 python3 scripts/generate_api_reference.py           # rebuild from the vendored spec
 ```
 
 Commit the resulting `assets/openapi.json` and `references/rest-api-endpoints.md` together.
 
-The prose references were written against the docs at `simplelocalize.io/docs/`, CLI v2.11.2, and
+The prose references were written against the docs at `simplelocalize.io/docs/`, CLI v2.12.0, and
 OpenAPI spec `362fa2c_2026-08-27`. When the platform changes, update the affected reference file —
 `SKILL.md` should stay small.
 
@@ -87,7 +138,7 @@ drift, both flagged in `SKILL.md`:
   server use `/api/v2/jobs/auto-translate`, `/api/v2/jobs`, `/api/v2/jobs/{jobId}`. The v1 paths
   still respond, so nothing is broken — the skill recommends v2 for new code.
 - The spec's `uploadFormat`/`downloadFormat` enums omit several supported formats (XLIFF, ARB,
-  markdown, CSV, `xcloc` and others). `references/file-formats.md` carries the complete 33-value
+  markdown, CSV, `xcloc` and others). `references/file-formats.md` carries the complete 34-value
   list, taken from the server's `FileFormat` enum and cross-checked against the public
   `GET /api/v1/file-formats` endpoint.
 
@@ -95,11 +146,11 @@ drift, both flagged in `SKILL.md`:
 
 ```bash
 export SIMPLELOCALIZE_API_KEY=...
-./scripts/slapi.sh GET  /api/v2/translations 'language=en&textStatus=EMPTY'
-./scripts/slapi.sh POST /api/v1/translation-keys '' '{"key":"HELLO_WORLD"}'
+./skills/simplelocalize/scripts/slapi.sh GET  /api/v2/translations 'language=en&textStatus=EMPTY'
+./skills/simplelocalize/scripts/slapi.sh POST /api/v1/translation-keys '' '{"key":"HELLO_WORLD"}'
 
 export SIMPLELOCALIZE_PERSONAL_TOKEN=...
-SL_AUTH=personal ./scripts/slapi.sh GET /api/v2/projects
+SL_AUTH=personal ./skills/simplelocalize/scripts/slapi.sh GET /api/v2/projects
 ```
 
 The project API key grants **write** access. Keep it in an environment variable or a CI secret —

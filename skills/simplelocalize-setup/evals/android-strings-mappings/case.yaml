@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: android-strings-mappings
+expected_outcome: |
+  Android project is connected to project 77aa88bb99cc using android-strings: values/strings.xml imported as en (source) and values-pl as pl, language de created, simplelocalize.yml uses a {lang} path with language mappings (en -> empty placeholder for values/, pl -> -pl, de -> -de) and no API key, file sync rather than CDN, plurals preserved, and a summary telling the user how to download German strings into values-de.
+context:
+  scaffold_script: place-files.sh
