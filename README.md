@@ -76,8 +76,8 @@ git archive --format=zip -o simplelocalize-chatgpt-plugin.zip HEAD \
 ```
 
 The OAuth settings ChatGPT needs for the MCP server live under `extensions["com.openai"].auth` in
-`.mcp.json`; Claude Code and Codex ignore them. Review test cases, the demo recording and reviewer
-credentials are entered in the portal, not in the ZIP.
+`.mcp.json`; Claude Code and Codex ignore them. The review test cases and release notes live under
+`extensions["com.openai"]` in `.codex-plugin/plugin.json`; reviewer credentials are entered in the portal.
 
 ### As a standalone skill
 

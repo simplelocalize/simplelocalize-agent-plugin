@@ -40,5 +40,62 @@
     "termsOfServiceURL": "https://simplelocalize.io/tos/",
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Check translation progress and find missing translations in one language.",
+              "prompt": "Show the translation progress of my SimpleLocalize project \"Acme Shop\" and list the translation keys that have no German translation.",
+              "tools_triggered": "list_projects, get_project, list_translations",
+              "expected_behavior": "The plugin finds the Acme Shop project, reports its languages (English, German, French, Spanish) with their translation progress, and lists the keys without a German translation: cart.items and home.sign_in. Nothing in the project is changed."
+            },
+            {
+              "description": "Add a new translation key with texts in two languages.",
+              "prompt": "In my SimpleLocalize project \"Acme Shop\", add the translation key checkout.pay_now with the English text \"Pay now\" and the German text \"Jetzt bezahlen\".",
+              "tools_triggered": "list_projects, create_translation_keys, update_translations",
+              "expected_behavior": "The plugin creates the key checkout.pay_now, saves \"Pay now\" in English and \"Jetzt bezahlen\" in German, and confirms both. If the key already exists from an earlier run, the plugin keeps it and saves the same texts again."
+            },
+            {
+              "description": "Import a translation file and publish the translations to Translation Hosting.",
+              "prompt": "Import this French JSON file, fr.json, into my SimpleLocalize project \"Acme Shop\" and then publish the translations to the _latest environment: {\"cart.title\": \"Votre panier\", \"cart.checkout\": \"Passer la commande\"}",
+              "tools_triggered": "list_projects, import_translations, publish_translations",
+              "expected_behavior": "The plugin imports the file as French (fr), so cart.title is \"Votre panier\" and cart.checkout is \"Passer la commande\", then publishes to the _latest environment and confirms both steps. It may also check the file formats or list the translations. The _production environment is not changed."
+            },
+            {
+              "description": "Auto-translate the missing texts in one language.",
+              "prompt": "Auto-translate the missing Spanish translations in my SimpleLocalize project \"Acme Shop\" and tell me when it is done.",
+              "tools_triggered": "list_projects, start_auto_translation, list_jobs",
+              "expected_behavior": "The plugin starts auto-translation for Spanish (es) only, checks the job and reports that it finished, or that it is still running. Existing translations are not replaced and other languages are not changed."
+            },
+            {
+              "description": "Review quality issues found by QA checks.",
+              "prompt": "What quality issues do the German translations have in my SimpleLocalize project \"Acme Shop\"? Explain how to fix them, but don't change anything yet.",
+              "tools_triggered": "list_projects, list_qa_issues",
+              "expected_behavior": "The plugin reports that the German text of home.welcome misses the {name} variable, shows the current text and proposes a fix such as \"Willkommen zurück, {name}!\". It may also show the number of issues. No translation is changed."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The request is about another service. The plugin works only with SimpleLocalize projects, so it should not call its tools or present SimpleLocalize data as the answer. It should say that it can't access Crowdin.",
+              "prompt": "List the untranslated strings in my Crowdin project \"Mobile App\"."
+            },
+            {
+              "description": "The plugin has no tool that deletes a project. It should not delete keys, languages or translations instead. It should explain that a project can be deleted only in the SimpleLocalize web app.",
+              "prompt": "Delete my whole SimpleLocalize project \"Acme Shop\"."
+            },
+            {
+              "description": "The plugin never returns API keys. It should not print or invent a key. It should explain that the project API key is available in the SimpleLocalize web app, in the project settings under Credentials.",
+              "prompt": "Show me the API key of my SimpleLocalize project \"Acme Shop\"."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "First release. Manage translations in SimpleLocalize projects: check progress, add and edit translation keys, import files, auto-translate, review quality issues and publish. Includes skills for setting up SimpleLocalize in a repository."
+      }
+    }
   }
 }
