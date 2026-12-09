@@ -1,6 +1,6 @@
 {
   "name": "simplelocalize",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "Manage software translations with SimpleLocalize: set up a repository end to end, sync files with the CLI, call the REST API, serve translations from the CDN, plus the hosted SimpleLocalize MCP server.",
   "author": {
     "name": "SimpleLocalize",
@@ -21,17 +21,24 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "SimpleLocalize",
-    "shortDescription": "Translation management skills and MCP server",
+    "shortDescription": "Manage app translations",
     "longDescription": "SimpleLocalize is a translation management platform. This plugin bundles a setup skill that connects a repository to a SimpleLocalize project end to end (detects the i18n library, imports existing translation files, writes simplelocalize.yml, wires translations into the app), a reference skill for the CLI, REST API, file formats and Translation Hosting, and the hosted SimpleLocalize MCP server for managing keys and translations.",
     "developerName": "SimpleLocalize",
-    "category": "Productivity",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
     ],
+    "defaultPrompt": [
+      "Set up SimpleLocalize in this repository",
+      "Find untranslated keys in my SimpleLocalize project",
+      "Add German to my project and auto-translate it"
+    ],
     "websiteURL": "https://simplelocalize.io",
+    "supportURL": "https://simplelocalize.io/docs/general/support/",
     "privacyPolicyURL": "https://simplelocalize.io/privacy-policy/",
-    "composerIcon": "./.claude-plugin/icon.png",
-    "logo": "./.claude-plugin/icon.png"
+    "termsOfServiceURL": "https://simplelocalize.io/tos/",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

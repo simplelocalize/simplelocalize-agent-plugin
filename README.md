@@ -65,6 +65,20 @@ gemini extensions install https://github.com/simplelocalize/simplelocalize-agent
 Restart Gemini CLI, then run `/mcp auth simplelocalize` to sign in. The skills in `skills/` are
 loaded automatically.
 
+### ChatGPT
+
+Build the upload package from a committed revision and upload it at
+[platform.openai.com/plugins](https://platform.openai.com/plugins) → **Upload new or existing plugin**:
+
+```bash
+git archive --format=zip -o simplelocalize-chatgpt-plugin.zip HEAD \
+  .codex-plugin .mcp.json assets skills LICENSE ':(exclude)skills/simplelocalize-setup/evals'
+```
+
+The OAuth settings ChatGPT needs for the MCP server live under `extensions["com.openai"].auth` in
+`.mcp.json`; Claude Code and Codex ignore them. Review test cases, the demo recording and reviewer
+credentials are entered in the portal, not in the ZIP.
+
 ### As a standalone skill
 
 Claude Code discovers skills in `~/.claude/skills/` (personal) or `.claude/skills/` (project):
@@ -108,10 +122,11 @@ rather than pasting it into the chat.
 .claude-plugin/
   plugin.json                        Claude Code plugin manifest
   marketplace.json                   Claude Code marketplace listing this repo as a plugin
-.codex-plugin/plugin.json            Codex plugin manifest
+.codex-plugin/plugin.json            Codex and ChatGPT plugin manifest
 .agents/plugins/marketplace.json     Codex marketplace listing this repo as a plugin
 gemini-extension.json                Gemini CLI extension manifest
-.mcp.json                            hosted MCP server, shared by Claude Code and Codex
+.mcp.json                            hosted MCP server, shared by Claude Code, Codex and ChatGPT
+assets/icon.png                      plugin icon, shared by all manifests
 skills/simplelocalize/
   SKILL.md                           entry point: decision rules, credentials, common tasks
   references/
