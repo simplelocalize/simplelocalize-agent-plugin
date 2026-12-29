@@ -9,9 +9,8 @@
             "type": "oauth",
             "authorizationUrl": "https://api.simplelocalize.io/mcp/oauth/authorize",
             "tokenUrl": "https://api.simplelocalize.io/mcp/oauth/token",
-            "registrationUrl": "https://api.simplelocalize.io/mcp/oauth/register",
             "client": {
-              "mode": "dcr"
+              "mode": "cimd"
             }
           }
         }
